@@ -111,6 +111,8 @@ internal! {
     mod settings;
     #[cfg(feature = "image")]
     mod startup;
+    #[cfg(feature = "drive")]
+    mod usage;
 }
 
 pub use error_codes::CodedError;

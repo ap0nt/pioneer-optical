@@ -29,8 +29,8 @@ pub use update::{
 
 /// Typed live device information and settings over the same transport.
 pub use crate::device::{
-    Device, DvdRegion, Error as DeviceError, PureRead, QuietDrive, Readable, Snapshot, Writable,
-    WriteOutcome,
+    Device, DvdRegion, Error as DeviceError, PureRead, QuietDrive, Readable, Snapshot,
+    UsageCounters, Writable, WriteOutcome,
 };
 /// The `Device::info` snapshot: INQUIRY, mechanism, configuration and media.
 pub mod info {
@@ -51,6 +51,10 @@ pub mod production {
 /// The DVD region state returned by REPORT KEY.
 pub mod region {
     pub use crate::rpc::*;
+}
+/// The usage counters returned by LOG SENSE page 30h.
+pub mod usage {
+    pub use crate::usage::*;
 }
 /// Vendor identity response parsing into protocol evidence.
 pub use crate::protocol::{Evidence, Response, State as ProtocolState};

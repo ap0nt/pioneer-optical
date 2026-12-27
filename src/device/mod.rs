@@ -193,6 +193,31 @@ impl<'a, T: Transport> Device<'a, T> {
             })
     }
 }
+/// Typed read of the vendor usage counters (LOG SENSE page 30h).
+///
+/// The command never varies, so a drive rejecting it as an invalid command
+/// (`05/20/00`) or invalid field (`05/24/00`) does not have the page: that is
+/// [`Error::Unsupported`]. Other failures keep their transport error, and an
+/// unrecognized reply is [`Error::Malformed`].
+#[derive(Clone, Copy, Debug)]
+pub struct UsageCounters;
+
+impl Readable for UsageCounters {
+    type State = crate::usage::Counters;
+    fn read<T: Transport>(&self, d: &mut Device<'_, T>) -> Result<Self::State, Error<T::Error>> {
+        let mut b = [0; crate::usage::ALLOCATION_LEN];
+        let n = d
+            .read(&crate::usage::log_sense(), &mut b)
+            .map_err(|e| match e {
+                Error::Transport {
+                    sense: Some((crate::cdb::sense::ILLEGAL_REQUEST, 0x20 | 0x24, 0)),
+                    ..
+                } => Error::Unsupported,
+                e => e,
+            })?;
+        crate::usage::Counters::parse(&b[..n]).ok_or(Error::Malformed)
+    }
+}
 /// Independent results: an unavailable settings command does not hide identity.
 #[derive(Debug)]
 pub struct Snapshot<E> {

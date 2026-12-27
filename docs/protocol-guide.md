@@ -55,6 +55,12 @@ must not blindly retry. Quiet mode selection requests optimal read/write speeds.
 `PersistentQuiet` is a quiet mode; `Persistence::Saved` is the separate EEPROM
 choice. Region uses an inherently persistent policy and honors remaining counts.
 
+`device.get(UsageCounters)` reads the vendor usage counters from LOG SENSE page
+30h: power-on time, read and write time per medium, and tray loads. Times keep
+their raw two-minute units, and `Time::minutes()` converts them. The layout comes
+from observed drives, so any other header is rejected, and a drive without the
+page reports `Unsupported`. `snapshot()` does not send this command.
+
 Manufacturing provenance, optical labeling support and BDXL support are not
 inferred from model strings or ordinary BD profile presence. The API preserves
 raw responses for additional decoders. No snapshot enters update mode, changes

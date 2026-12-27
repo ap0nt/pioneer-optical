@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+- New read-only `drive::UsageCounters` query and `drive::usage` module for the
+  vendor usage counters on LOG SENSE page 30h: power-on time, DVD/CD/BD read and
+  write time, and tray loads. Times keep the raw two-minute units;
+  `Time::minutes()` converts. A drive without the page returns `Unsupported`; a
+  short reply or any other header returns `Malformed`. The layout comes from
+  observed drives and no model allowlist is applied.
+
 ## [3.0.5] - unreleased
 
 "Bypass family" (the Recovery family override) now does exactly what it says:
